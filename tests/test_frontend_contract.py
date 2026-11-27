@@ -1814,6 +1814,24 @@ class FrontendContractTests(unittest.TestCase):
             """
         )
 
+    def test_project_nav_shared_across_pages_without_job(self):
+        expected = [
+            ("https://pkuknow.cn/", "北大知道"),
+            ("https://pkuknow.cn/thu/", "清华知道"),
+            ("https://shouyulove.cn/where-to-study/", "去哪儿自习"),
+        ]
+        for label, page in (("index.html", HTML), ("reviews.html", REVIEWS_HTML)):
+            nav = re.search(
+                r'<nav class="project-nav" aria-label="项目导航">(.*?)</nav>',
+                page,
+                flags=re.S,
+            )
+            self.assertIsNotNone(nav, f"{label} missing project-nav")
+            links = re.findall(r'<a href="([^"]+)">([^<]+)</a>', nav.group(1))
+            self.assertEqual(links, expected, label)
+            self.assertNotIn("海王求职", page, label)
+            self.assertNotIn("pkuknow.cn/job", page, label)
+
 
 if __name__ == "__main__":
     unittest.main()
